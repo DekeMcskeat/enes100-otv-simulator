@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ENES100 OTV Simulator</title>
+<link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+<header>
+  <h1>ENES100 OTV simulator</h1>
+  <div class="controls">
+    <label>Sketch <select id="sketchSel"><option value="navigation.ino">navigation.ino (yours, unchanged)</option><option value="navigation_v2.ino">navigation_v2.ino (your style, full mission)</option><option value="staged.ino">staged.ino (step by step)</option><option value="staged_detailed.ino">staged_detailed.ino (longer version)</option><option value="custom">custom (Sketch file tab)</option></select></label>
+    <label>Seed <input id="seed" type="number" value="1" style="width:6em"></label>
+    <button id="btnRandom" title="Pick a random seed and build a new arena">Randomize arena</button>
+    <button id="btnReset" title="Restart the sketch from setup() on this seed">Reset</button>
+    <button id="btnPlay" class="primary">Run</button>
+    <button id="btnStep" title="Advance 0.1 s of sim time">Step 0.1 s</button>
+    <button id="btnStepLine" title="Run until the sketch moves to another line">Step line</button>
+    <label>Speed <input id="speed" type="range" min="1" max="50" value="10"> <span id="speedVal">10x</span></label>
+  </div>
+</header>
+
+<main>
+  <section id="left">
+    <canvas id="arena" width="1000" height="520"></canvas>
+    <div id="banner" class="banner hidden"></div>
+    <div id="status" class="status"></div>
+    <div class="legend">
+      Wheels: <b class="g">green</b> forward, <b class="r">red</b> backward, <b>black</b> brake (IN1 = IN2), <b class="gr">grey</b> coast (EN = 0).
+      Purple dot = what the vision system reports. Teal dashed line = ultrasonic ping. Red line = path.
+    </div>
+    <h3>Sketch <small id="sketchSource"></small></h3>
+    <pre id="sketchView" class="sketch"></pre>
+  </section>
+
+  <section id="right">
+    <nav class="tabs">
+      <button data-tab="log" class="active">Log</button>
+      <button data-tab="calib">Calibrate</button>
+      <button data-tab="trials">Trials</button>
+      <button data-tab="mission">Mission</button>
+      <button data-tab="config">Config</button>
+      <button data-tab="sketch">Sketch file</button>
+      <button data-tab="help">Help</button>
+    </nav>
+
+    <div id="tab-log" class="tab active">
+      <label><input type="checkbox" id="logEvents" checked> show sim events</label>
+      <label><input type="checkbox" id="logCollapse" checked> collapse repeated lines</label>
+      <div id="log" class="log"></div>
+    </div>
+
+    <div id="tab-calib" class="tab">
+      <p class="hint">Move a slider, then press <b>Measure</b>. It runs your sketch (no animation) up to the
+        "Doing the mission!" print and measures how far the OTV center is from the mission site,
+        sideways relative to the OTV's heading.</p>
+      <div class="sliders">
+        <label>Speed at PWM 255 (cm/s) <input id="cSpeed" type="range" min="0.5" max="30" step="0.1"><span></span></label>
+        <label>Turn rate at PWM <span id="turnPwm">55</span> (rad/s) <input id="cTurn" type="range" min="0.05" max="1.5" step="0.005"><span></span></label>
+        <label>front_right_efficiency <input id="cEff" type="range" min="0.3" max="1" step="0.005"><span></span></label>
+        <label>Vision noise (cm) <input id="cNoise" type="range" min="0" max="3" step="0.1"><span></span></label>
+        <label><input type="checkbox" id="cDefect"> wheel defect on</label>
+        <label>Start square <select id="cStart"><option value="A">always A (top) &rarr; site B</option><option value="B">always B (bottom) &rarr; site A</option><option value="random">random (PDF rule)</option></select></label>
+        <label>Weak-wheel yaw <select id="cYaw"><option value="none">none (tilt negligible)</option><option value="geometry">from wheel geometry</option><option value="measured">scaled like measured turning</option></select></label>
+        <label>My real offset at the site (cm, + = LEFT of heading) <input id="cTarget" type="number" step="0.5" style="width:5em"></label>
+        <label>Average over <input id="cSeeds" type="number" value="10" min="1" max="100" style="width:4em"> seeds</label>
+      </div>
+      <button id="btnMeasure" class="primary">Measure</button>
+      <button id="btnFit">Auto-fit front_right_efficiency</button>
+      <div id="calibOut" class="out"></div>
+      <canvas id="fitChart" width="460" height="200" class="chart hidden"></canvas>
+
+      <h4>Where did my real OTV end up?</h4>
+      <div class="row">
+        x <input id="rX" type="number" step="0.01" style="width:5em">
+        y <input id="rY" type="number" step="0.01" style="width:5em">
+        theta <input id="rT" type="number" step="0.05" style="width:5em" placeholder="optional">
+        note <input id="rNote" type="text" style="width:10em" placeholder="e.g. hit top wall">
+        <button id="btnReal">Compare</button>
+        <button id="btnRealClear">Clear</button>
+      </div>
+      <div class="hint">Tip: click the arena canvas while holding Shift to fill x/y.</div>
+      <div id="realOut" class="out"></div>
+    </div>
+
+    <div id="tab-trials" class="tab">
+      <div class="row">
+        Trials <input id="tN" type="number" value="200" min="1" style="width:5em">
+        first seed <input id="tSeed" type="number" value="1" style="width:6em">
+        <button id="btnTrials" class="primary">Run trials</button>
+        <button id="btnTrialsStop">Stop</button>
+      </div>
+      <div id="trialProgress" class="hint"></div>
+      <div id="trialSummary" class="out"></div>
+      <div class="tablewrap"><table id="trialTable"></table></div>
+    </div>
+
+    <div id="tab-mission" class="tab">
+      <p class="hint">Runs your sketch on the current seed until it prints "Doing the mission!", puts the OTV
+        exactly there, and overlays the photoresistors (back of the OTV) on the site LEDs and the servo arm on the
+        fuel cell contacts. <b>Spacings and positions marked TBD in Config are placeholders.</b></p>
+      <button id="btnMission" class="primary">Test mission lineup</button>
+      <button id="btnMissionClear">Clear overlay</button>
+      <div id="missionOut" class="out"></div>
+      <canvas id="sweepChart" width="460" height="220" class="chart hidden"></canvas>
+    </div>
+
+    <div id="tab-config" class="tab">
+      <p class="hint">Every number the simulator uses. Edit, then press Apply (this also resets the run).</p>
+      <button id="btnCfgApply" class="primary">Apply</button>
+      <button id="btnCfgDefaults">Reset to defaults</button>
+      <textarea id="cfgText" spellcheck="false"></textarea>
+      <div id="cfgErr" class="err"></div>
+    </div>
+
+    <div id="tab-sketch" class="tab">
+      <p class="hint">The sketch that runs. It is loaded from <code>sketch/navigation.ino</code>. You can load another
+        .ino file or paste one here; the simulator never edits your code.</p>
+      <input type="file" id="fileIno" accept=".ino,.cpp,.txt">
+      <button id="btnSketchApply" class="primary">Use this text</button>
+      <button id="btnSketchReload">Reload navigation.ino</button>
+      <textarea id="sketchText" spellcheck="false"></textarea>
+      <div id="sketchErr" class="err"></div>
+    </div>
+
+    <div id="tab-help" class="tab help">
+      <h4>What this is</h4>
+      <p>Your Arduino sketch runs line by line inside a fake Arduino Mega. The fake Arduino talks to a model of your OTV
+        in the arena from the ENES100 arena PDF. Nothing in your code is changed or fixed.</p>
+      <h4>Things the fake Arduino copies from the real one</h4>
+      <ul>
+        <li><b>int is 16-bit and truncates</b>: <code>const int DISTANCE_FROM_OBSTACLE = .4;</code> holds 0.
+          <code>const int STARTING_ANGLE = HALF_PI;</code> holds 1.</li>
+        <li><b>double is a 32-bit float</b> on the Mega (same as float).</li>
+        <li><b>delay() blocks</b> while the motors keep doing whatever the pins say. forwardDrive() takes 500 ms,
+          backwardDrive() takes 1500 ms, and the wheels change direction one pair at a time inside them.</li>
+        <li><b>getX/getY/getTheta return -1</b> when the marker is not visible, and each call waits for the WiFi module.</li>
+        <li><b>abs() is a macro</b>: <code>abs(Enes100.getTheta() - angle)</code> calls getTheta() twice.</li>
+        <li><b>analogWrite() sets the pin to OUTPUT</b> (your setup sets pins 3 and 4 to INPUT through ECHO_F_3,
+          ECHO_S_2 and ECHO_S_3; the first analogWrite turns them back into outputs).</li>
+        <li><b>pulseIn()</b> waits for the echo; the ultrasonic fires on the falling edge of the trigger pin.</li>
+      </ul>
+      <h4>Sim time</h4>
+      <p>Time only moves when the sketch spends time (delay, WiFi waits, pulseIn, about 4 µs per statement).
+        The page shows sim time, not real time; use the speed slider to watch faster.</p>
+    </div>
+  </section>
+</main>
+
+<script src="js/rng.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/cparse.js?v=5"></script>
+<script src="js/interp.js?v=5"></script>
+<script src="js/shim.js?v=5"></script>
+<script src="js/arena.js?v=5"></script>
+<script src="js/otv.js?v=5"></script>
+<script src="js/sim.js?v=5"></script>
+<script src="js/mission.js?v=5"></script>
+<script src="js/render.js?v=5"></script>
+<script src="js/sketch_embed.js?v=5"></script>
+<script src="js/ui.js?v=5"></script>
+</body>
+</html>

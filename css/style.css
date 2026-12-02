@@ -1,0 +1,52 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; color: #222; background: #f6f7f9; }
+header { display: flex; align-items: center; gap: 16px; padding: 8px 14px; background: #1f2a3a; color: #fff; flex-wrap: wrap; }
+header h1 { font-size: 16px; margin: 0; }
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.controls input[type=number] { padding: 2px 4px; }
+button { padding: 4px 10px; border: 1px solid #aab; border-radius: 4px; background: #fff; cursor: pointer; font: inherit; }
+button:hover { background: #eef; }
+button.primary { background: #2e6bd6; color: #fff; border-color: #2e6bd6; }
+button.primary:hover { background: #2559b5; }
+main { display: flex; gap: 12px; padding: 10px; align-items: flex-start; }
+#left { flex: 0 0 auto; width: 1000px; }
+#right { flex: 1 1 auto; min-width: 380px; background: #fff; border: 1px solid #dde; border-radius: 6px; padding: 8px; }
+canvas#arena { background: #fff; border: 1px solid #ccd; border-radius: 4px; display: block; }
+.status { font: 12px/1.5 ui-monospace, Consolas, monospace; background: #fff; border: 1px solid #dde; padding: 6px 8px; margin-top: 6px; border-radius: 4px; white-space: pre-wrap; }
+.legend { color: #555; margin: 4px 0; font-size: 12px; }
+.legend .g { color: #27ae60; } .legend .r { color: #e74c3c; } .legend .gr { color: #999; }
+.banner { margin-top: 6px; padding: 8px 10px; border-radius: 4px; font-weight: 600; }
+.banner.bad { background: #fdecea; color: #a12a1d; border: 1px solid #f3b8b0; }
+.banner.good { background: #e8f6ec; color: #1d6b38; border: 1px solid #a9dcb9; }
+.banner.info { background: #eef3fd; color: #24467f; border: 1px solid #bccdf0; }
+.hidden { display: none; }
+.sketch { height: 260px; overflow: auto; background: #1e1e1e; color: #ddd; font: 12px/1.45 ui-monospace, Consolas, monospace; padding: 6px 0; border-radius: 4px; margin: 0; }
+.sketch .ln { display: block; padding: 0 8px; white-space: pre; }
+.sketch .ln .no { color: #777; display: inline-block; width: 3.2em; }
+.sketch .ln.cur { background: #614d00; color: #fff; }
+h3 { margin: 10px 0 4px; } h3 small { color: #888; font-weight: normal; }
+.tabs { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 1px solid #dde; margin-bottom: 8px; }
+.tabs button { border: none; border-radius: 4px 4px 0 0; background: #eef0f4; }
+.tabs button.active { background: #2e6bd6; color: #fff; }
+.tab { display: none; } .tab.active { display: block; }
+.log { height: 640px; overflow: auto; font: 12px/1.4 ui-monospace, Consolas, monospace; border: 1px solid #eee; margin-top: 4px; }
+.log div { padding: 0 4px; border-bottom: 1px solid #f3f3f3; white-space: pre-wrap; }
+.log .ev { color: #7a5c00; } .log .end { color: #a12a1d; font-weight: bold; }
+.log .t { color: #888; } .log .l { color: #2e6bd6; }
+.hint { color: #555; font-size: 12px; }
+.sliders label { display: grid; grid-template-columns: 1fr 160px 70px; gap: 6px; align-items: center; margin: 3px 0; }
+.sliders label > span:last-child { font-family: ui-monospace, monospace; }
+.sliders label:has(input[type=checkbox]), .sliders label:has(select), .sliders label:has(input[type=number]) { display: block; }
+.out { margin: 8px 0; font-size: 12px; }
+.out table, #trialTable { border-collapse: collapse; width: 100%; }
+.out td, .out th, #trialTable td, #trialTable th { border: 1px solid #e3e3e3; padding: 2px 5px; text-align: left; font-size: 12px; }
+#trialTable tr:hover td { background: #eef3fd; cursor: pointer; }
+.tablewrap { max-height: 480px; overflow: auto; }
+.pass { color: #1d6b38; font-weight: 600; } .fail { color: #a12a1d; font-weight: 600; }
+textarea { width: 100%; height: 600px; font: 12px/1.4 ui-monospace, Consolas, monospace; margin-top: 6px; }
+.err { color: #a12a1d; white-space: pre-wrap; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+.chart { border: 1px solid #e3e3e3; margin-top: 6px; }
+.bar { display: inline-block; height: 10px; background: #2e6bd6; vertical-align: middle; }
+.help li { margin-bottom: 4px; }
+code { background: #f1f1f4; padding: 0 3px; border-radius: 3px; }
