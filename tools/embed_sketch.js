@@ -5,7 +5,7 @@
 // (If you serve the folder with a local web server, the page reads the .ino files directly instead.)
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const names = ['navigation.ino', 'navigation_v2.ino', 'staged.ino', 'staged_detailed.ino'];
+const names = ['navigation.ino', 'navigation_v2.ino', 'navigation_v3.ino', 'staged.ino', 'staged_detailed.ino'];
 const map = {};
 names.forEach(n => { map[n] = fs.readFileSync(path.join(root, 'sketch', n), 'utf8'); });
 const out = [

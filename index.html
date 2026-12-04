@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>ENES100 OTV Simulator</title>
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <header>
   <h1>ENES100 OTV simulator</h1>
   <div class="controls">
-    <label>Sketch <select id="sketchSel"><option value="navigation.ino">navigation.ino (yours, unchanged)</option><option value="navigation_v2.ino">navigation_v2.ino (your style, full mission)</option><option value="staged.ino">staged.ino (step by step)</option><option value="staged_detailed.ino">staged_detailed.ino (longer version)</option><option value="custom">custom (Sketch file tab)</option></select></label>
+    <label>Sketch <select id="sketchSel"><option value="navigation.ino">navigation.ino (yours, unchanged)</option><option value="navigation_v2.ino">navigation_v2.ino (your style, full mission)</option><option value="navigation_v3.ino">navigation_v3.ino (waypoints, marker in front)</option><option value="staged.ino">staged.ino (step by step)</option><option value="staged_detailed.ino">staged_detailed.ino (longer version)</option><option value="custom">custom (Sketch file tab)</option></select></label>
     <label>Seed <input id="seed" type="number" value="1" style="width:6em"></label>
     <button id="btnRandom" title="Pick a random seed and build a new arena">Randomize arena</button>
     <button id="btnReset" title="Restart the sketch from setup() on this seed">Reset</button>
@@ -147,17 +147,17 @@
   </section>
 </main>
 
-<script src="js/rng.js?v=5"></script>
-<script src="js/config.js?v=5"></script>
-<script src="js/cparse.js?v=5"></script>
-<script src="js/interp.js?v=5"></script>
-<script src="js/shim.js?v=5"></script>
-<script src="js/arena.js?v=5"></script>
-<script src="js/otv.js?v=5"></script>
-<script src="js/sim.js?v=5"></script>
-<script src="js/mission.js?v=5"></script>
-<script src="js/render.js?v=5"></script>
-<script src="js/sketch_embed.js?v=5"></script>
-<script src="js/ui.js?v=5"></script>
+<script src="js/rng.js?v=6"></script>
+<script src="js/config.js?v=6"></script>
+<script src="js/cparse.js?v=6"></script>
+<script src="js/interp.js?v=6"></script>
+<script src="js/shim.js?v=6"></script>
+<script src="js/arena.js?v=6"></script>
+<script src="js/otv.js?v=6"></script>
+<script src="js/sim.js?v=6"></script>
+<script src="js/mission.js?v=6"></script>
+<script src="js/render.js?v=6"></script>
+<script src="js/sketch_embed.js?v=6"></script>
+<script src="js/ui.js?v=6"></script>
 </body>
 </html>

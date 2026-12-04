@@ -216,7 +216,7 @@
   };
   function loadIno() {
     // Works when the folder is served over http(s); file:// falls back to the embedded copies.
-    var names = ['navigation.ino', 'navigation_v2.ino', 'staged.ino', 'staged_detailed.ino'];
+    var names = ['navigation.ino', 'navigation_v2.ino', 'navigation_v3.ino', 'staged.ino', 'staged_detailed.ino'];
     Promise.all(names.map(function (n) {
       return fetch('sketch/' + n, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); })
         .catch(function () { return (SIM.EMBEDDED_SKETCHES || {})[n] || ''; });
@@ -432,12 +432,14 @@
     state.mission = null; reset();
     var sim = state.sim;
     while (!sim.done && !sim.missionPose) sim.advance(200000);
+    // sketches that read the LEDs at a separate pose print "Reading LEDs" there
+    if (/Reading LEDs/.test(state.src)) while (!sim.done && !sim.ledPose) sim.advance(200000);
     afterAdvance();
     if (!sim.missionPose) {
       $('missionOut').innerHTML = '<p class="fail">The sketch never printed "Doing the mission!" on this seed (' + sim.outcome + ': ' + escapeHtml(sim.detail) + ').</p>';
       return;
     }
-    var mp = sim.missionPose, site = sim.arena.site;
+    var mp = sim.ledPose || sim.missionPose, site = sim.arena.site;
     var r = SIM.missionLineup(state.cfg, mp, site);
     state.mission = { pose: mp, result: r };
     draw();

@@ -14,13 +14,14 @@ SIM.DEFAULT_CONFIG = {
     landing_end_x: 0.8,
     obstacle_end_x: 2.8,
     open_end_x: 3.4,
-    squareA: { x: 0.5, y: 1.5 },        // top start/mission square
-    squareB: { x: 0.5, y: 0.5 },        // bottom start/mission square
+    squareA: { x: 0.4, y: 1.6 },        // start (your measurement; the PDF drawing says 0.5, 1.5)
+    squareB: { x: 0.41, y: 0.55 },      // mission site CENTER. Your measurement: its front face (LEDs, ball holes) is at (0.41, 0.65)
     square_size: 0.4,                    // blue square size (read off the PDF drawing, ~0.4 m)
     start_square: 'A',                   // 'A' = always start top, site bottom (your runs); 'B'; or 'random' (PDF rule)
     site_jitter: 0.0,                    // 0 = site always exactly centered in its square (PDF allows up to 0.05 m)
     site_size: 0.20,                     // mission details: fuel cell apparatus is ~200 x 200 mm (165 mm tall)
     site_solid: true,                    // touching the site counts as a collision
+    site_front_overhang: 0.04,           // the OTV's front may reach this far over the site's front face (your ball-drop pose does ~3 cm)
     blue_line_width: 0.0285,             // 28.5 mm line between A and B (drawn only)
     // Obstacles (PDF): column centers x = 1.5 and 2.3. The PDF drawing shows THREE rows,
     // centered at y = 0.5, 1.0, 1.5 (bottom obstacle edge at 0.25 m, 0.5 m between markers).
@@ -49,6 +50,7 @@ SIM.DEFAULT_CONFIG = {
     // Mecanum geometry: wheel contact points at (+-lx, +-ly) from the center.
     wheel_lx: 0.12,           // guess: half the wheelbase
     wheel_ly: 0.11,           // guess: half the track
+    marker_forward: 0.127,    // ArUco marker is 5 in (12.7 cm) ahead of the OTV center; the vision system reports the MARKER
     wheel_diameter: 0.097,    // 97 mm mecanum wheels (for reference: 3 cm/s = about 5.9 rpm)
     // Roller layout. "X" = the standard mecanum layout (the only one that can spin in place well).
     // "O" = rollers mounted the other way round. Warning: with a near-square wheel layout the O layout

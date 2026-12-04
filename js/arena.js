@@ -37,7 +37,9 @@ var SIM = (typeof SIM !== 'undefined') ? SIM : {};
     obstacles.sort(function (a, b) { return a.y - b.y; });
 
     var L = A.limbo;
-    var siteBox = { x: site.x, y: site.y, w: A.site_size || 0, h: A.site_size || 0, kind: 'mission site' };
+    // The solid part of the site. Its LED face points at the start; the OTV may reach site_front_overhang over that face.
+    var ss = A.site_size || 0, oh = A.site_front_overhang || 0, toStart = start.y > site.y ? 1 : -1;
+    var siteBox = { x: site.x, y: site.y - toStart * oh / 2, w: ss, h: Math.max(0, ss - oh), kind: 'mission site' };
     var limboWalls = [
       { x: L.x, y: L.y0 + L.wall_width / 2, w: L.wall_thickness, h: L.wall_width, kind: 'limbo wall' },
       { x: L.x, y: L.y1 - L.wall_width / 2, w: L.wall_thickness, h: L.wall_width, kind: 'limbo wall' }

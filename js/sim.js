@@ -97,6 +97,9 @@ var SIM = (typeof SIM !== 'undefined') ? SIM : {};
       var line = (src ? '[' + src + '] ' : '') + this.lineBuf;
       this.lineBuf = '';
       this.addLog('print', line);
+      if (!this.ledPose && /Reading LEDs/.test(line)) {
+        this.ledPose = { x: this.pose.x, y: this.pose.y, theta: this.pose.theta, t: this.t_us / 1e6 };
+      }
       if (!this.missionPose && /Doing the mission!/.test(line)) {
         this.missionPose = { x: this.pose.x, y: this.pose.y, theta: this.pose.theta, t: this.t_us / 1e6 };
       }
@@ -127,8 +130,10 @@ var SIM = (typeof SIM !== 'undefined') ? SIM : {};
     }
     var P = this.pose;
     if (P.x < 0 || P.x > this.arena.W || P.y < 0 || P.y > this.arena.H) visible = false;
+    var mf = this.cfg.otv.marker_forward || 0;   // the vision system sees the marker, not the center
     var s = { t: t, visible: visible,
-      x: P.x + V.pos_noise_m * this.rng.gauss(), y: P.y + V.pos_noise_m * this.rng.gauss(),
+      x: P.x + mf * Math.cos(P.theta) + V.pos_noise_m * this.rng.gauss(),
+      y: P.y + mf * Math.sin(P.theta) + V.pos_noise_m * this.rng.gauss(),
       theta: wrapAngle(P.theta + V.theta_noise_rad * this.rng.gauss()) };
     this.visionSamples.push(s);
     if (this.visionSamples.length > 200) this.visionSamples.shift();
